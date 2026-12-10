@@ -1,0 +1,22 @@
+# colcon
+build/
+install/
+log/
+
+# PlatformIO
+.pio/
+src/firmware/test/host/test_core
+src/firmware/test/host/sim_esp32
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor
+.vscode/.browse.c_cpp.db*
+.vscode/ipch
+*.swp
+.DS_Store
+
+# Data logs
+*.csv

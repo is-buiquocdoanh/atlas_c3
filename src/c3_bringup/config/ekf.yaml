@@ -1,0 +1,25 @@
+# robot_localization: hop nhat odometry banh (mecanum_drive_controller) + IMU WT901C.
+# Odometry banh: tin vx, vy (banh mecanum truot -> wz kem tin cay).
+# IMU: tin wz (con quay) va yaw tuyet doi (co tu truong -> de nhieu trong nha: neu yaw nhay, tat yaw).
+ekf_filter_node:
+  ros__parameters:
+    frequency: 50.0
+    sensor_timeout: 0.2
+    two_d_mode: true
+    publish_tf: true
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    odom0: /mecanum_drive_controller/odometry
+    #          x      y      z      roll   pitch  yaw    vx    vy    vz     vroll  vpitch vyaw   ax     ay     az
+    odom0_config: [false, false, false, false, false, false, true, true, false, false, false, true, false, false, false]
+    odom0_differential: false
+
+    imu0: /imu_sensor_broadcaster/imu
+    imu0_config: [false, false, false, false, false, false, false, false, false, false, false, true, false, false, false]
+    imu0_differential: false
+    imu0_remove_gravitational_acceleration: true
+    # Muon dung yaw tuyet doi cua WT901C (9 truc): doi phan tu thu 6 (yaw) thanh true va dat imu0_relative: true
+    imu0_relative: true

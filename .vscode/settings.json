@@ -1,0 +1,7 @@
+{
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json",
+  "C_Cpp.default.cppStandard": "c++17",
+  "python.analysis.extraPaths": ["/opt/ros/humble/lib/python3.10/site-packages"],
+  "ros.distro": "humble",
+  "cmake.sourceDirectory": "/home/doanh/Downloads/mecanum_base/atlas_c3/src/c3_bringup"
+}

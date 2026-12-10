@@ -1,0 +1,6 @@
+# Tao ten co dinh /dev/mecanum_base cho mach ESP32 (khong bi doi ttyUSB0/ttyUSB1 khi cam them lidar).
+# 1) Cam mach, chay: udevadm info -a -n /dev/ttyUSB0 | grep -E "idVendor|idProduct|serial" | head
+# 2) Sua idVendor/idProduct (+ ATTRS{serial} neu lidar cung chip) cho dung.
+#    CH340: 1a86/7523   CP2102: 10c4/ea60
+# 3) sudo cp 99-mecanum-base.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="mecanum_base", MODE="0666"

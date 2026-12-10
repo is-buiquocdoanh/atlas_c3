@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<!-- Mo ta robot mecanum 4 banh. Kich thuoc lay tu ban thiet ke khung v4-v6:
+     than 378 x 280 mm, chieu dai co so 298 mm, vet banh 244 mm, banh D68.
+     >>> DO LAI TREN ROBOT THAT va sua cac gia tri duoi day <<< -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="mecanum_robot">
+  <xacro:arg name="port" default="/dev/ttyUSB0"/>
+  <xacro:arg name="use_mock_hardware" default="false"/>
+
+  <xacro:property name="wheel_radius" value="0.034"/>
+  <xacro:property name="wheel_width" value="0.032"/>
+  <xacro:property name="lx" value="0.149"/>   <!-- 1/2 chieu dai co so (truc truoc - truc sau) -->
+  <xacro:property name="ly" value="0.122"/>   <!-- 1/2 vet banh (tam banh trai - tam banh phai) -->
+  <xacro:property name="body_x" value="0.378"/>
+  <xacro:property name="body_y" value="0.280"/>
+  <xacro:property name="body_z" value="0.120"/>
+
+  <link name="base_footprint"/>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}"/>
+  </joint>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 ${body_z/2 - 0.01}"/>
+      <geometry><box size="${body_x} ${body_y} ${body_z}"/></geometry>
+      <material name="grey"><color rgba="0.6 0.6 0.65 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${body_z/2 - 0.01}"/>
+      <geometry><box size="${body_x} ${body_y} ${body_z}"/></geometry>
+    </collision>
+  </link>
+
+  <xacro:macro name="wheel" params="name x y">
+    <link name="${name}_wheel_link">
+      <visual>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <material name="black"><color rgba="0.1 0.1 0.1 1"/></material>
+      </visual>
+    </link>
+    <!-- Truc +y: van toc duong = banh lan lam robot di tien (+x) cho CA 4 banh -->
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel_link"/>
+      <origin xyz="${x} ${y} 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+  <xacro:wheel name="front_left" x="${lx}" y="${ly}"/>
+  <xacro:wheel name="front_right" x="${lx}" y="${-ly}"/>
+  <xacro:wheel name="rear_left" x="${-lx}" y="${ly}"/>
+  <xacro:wheel name="rear_right" x="${-lx}" y="${-ly}"/>
+
+  <!-- IMU WT901C o tam robot, treo duoi nap (sua z va huong neu lap khac) -->
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.08" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Lidar tren nap, tai tam (sua z theo thuc te) -->
+  <link name="laser_link"/>
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser_link"/>
+    <origin xyz="0 0 0.16" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:include filename="$(find c3_bringup)/urdf/mecanum.ros2_control.xacro"/>
+  <xacro:mecanum_ros2_control port="$(arg port)" use_mock_hardware="$(arg use_mock_hardware)"/>
+</robot>

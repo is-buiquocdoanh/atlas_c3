@@ -1,0 +1,7 @@
+<library path="c3_hardware">
+  <class name="c3_hardware/MecanumSystemHardware"
+         type="c3_hardware::MecanumSystemHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>De mecanum 4 banh: ESP32 + DRV8874 + encoder + IMU WT901C qua USB-serial.</description>
+  </class>
+</library>
