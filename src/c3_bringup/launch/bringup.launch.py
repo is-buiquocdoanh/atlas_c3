@@ -1,6 +1,6 @@
 """Khoi dong de robot mecanum: ros2_control (ESP32) + controller + EKF.
 
-ros2 launch c3_bringup bringup.launch.py port:=/dev/mecanum_base
+ros2 launch c3_bringup bringup.launch.py port:=/dev/esp32
 ros2 launch c3_bringup bringup.launch.py use_mock_hardware:=true   # khong can ESP32
 ros2 launch c3_bringup bringup.launch.py port:=/tmp/ttyMEC          # dung sim_esp32
 Lai: ros2 run teleop_twist_keyboard teleop_twist_keyboard   (phim shift = di ngang)
@@ -72,7 +72,7 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
-        DeclareLaunchArgument("port", default_value="/dev/ttyUSB0", description="Cong serial ESP32"),
+        DeclareLaunchArgument("port", default_value="/dev/esp32", description="Cong serial ESP32"),
         DeclareLaunchArgument("use_mock_hardware", default_value="false"),
         DeclareLaunchArgument("use_ekf", default_value="true",
                               description="false -> dat enable_odom_tf: true trong controllers.yaml"),
