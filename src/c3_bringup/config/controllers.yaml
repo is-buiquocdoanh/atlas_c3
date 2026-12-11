@@ -26,8 +26,8 @@ mecanum_drive_controller:
     rear_right_wheel_command_joint_name: rear_right_wheel_joint
     rear_left_wheel_command_joint_name: rear_left_wheel_joint
     kinematics:
-      wheels_radius: 0.034
-      sum_of_robot_center_projection_on_X_Y_axis: 0.271   # lx + ly = 0.149 + 0.122 (DO LAI)
+      wheels_radius: 0.0331    # do san 2026-12-11: odom 1.016 m, thuc ~0.99 m (cu 0.034)
+      sum_of_robot_center_projection_on_X_Y_axis: 0.2765  # hieu dung, do xoay 2 vong 2026-12-11: odom/gyro = 1.020 (hinh hoc lx+ly = 0.271)
       base_frame_offset: { x: 0.0, y: 0.0, theta: 0.0 }
     use_stamped_vel: false          # Nav2 / teleop tren Humble gui Twist (khong stamped)
     base_frame_id: base_footprint

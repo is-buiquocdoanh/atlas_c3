@@ -6,7 +6,7 @@
   <xacro:arg name="port" default="/dev/ttyUSB0"/>
   <xacro:arg name="use_mock_hardware" default="false"/>
 
-  <xacro:property name="wheel_radius" value="0.034"/>
+  <xacro:property name="wheel_radius" value="0.0331"/>
   <xacro:property name="wheel_width" value="0.032"/>
   <xacro:property name="lx" value="0.149"/>   <!-- 1/2 chieu dai co so (truc truoc - truc sau) -->
   <xacro:property name="ly" value="0.122"/>   <!-- 1/2 vet banh (tam banh trai - tam banh phai) -->

@@ -18,8 +18,8 @@ from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
 
-R = 0.034
-K = 0.271
+R = 0.0331
+K = 0.2765
 JOINTS = ["front_left_wheel_joint", "front_right_wheel_joint", "rear_left_wheel_joint", "rear_right_wheel_joint"]
 NAMES = ["FL", "FR", "RL", "RR"]
 

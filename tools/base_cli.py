@@ -25,8 +25,8 @@ import time
 
 import serial
 
-WHEEL_R = 0.034        # [m]  giong controllers.yaml
-LX_PLUS_LY = 0.271     # [m]
+WHEEL_R = 0.0331       # [m]  giong controllers.yaml
+LX_PLUS_LY = 0.2765    # [m]
 NAMES = ["FL", "FR", "RL", "RR"]
 
 CMD_WHEEL_VEL, CMD_ENABLE, CMD_SET_PID, CMD_RESET_ENC, CMD_IMU_SETUP, CMD_PING = 1, 2, 3, 4, 5, 6
