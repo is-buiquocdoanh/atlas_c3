@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ATLAS C3 – Điều khiển robot</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">◆</span> ATLAS C3</div>
+  <nav class="modes" id="modes">
+    <button data-mode="manual">Lái tay</button>
+    <button data-mode="mapping">Vẽ bản đồ</button>
+    <button data-mode="navigation">Dẫn đường</button>
+    <button data-mode="off" class="off" title="Tắt đế robot và lidar">Tắt</button>
+  </nav>
+  <div class="chips">
+    <span class="chip" id="chip-conn">Web</span>
+    <span class="chip" id="chip-esp">ESP32</span>
+    <span class="chip" id="chip-lidar">Lidar</span>
+    <span class="chip" id="chip-loc" hidden>Định vị</span>
+  </div>
+  <button class="estop" id="estop" title="Dừng khẩn cấp (phím Space)">DỪNG</button>
+</header>
+
+<main class="layout">
+  <section class="mapwrap" id="mapwrap">
+    <canvas id="map"></canvas>
+    <div class="tools" id="tools">
+      <button data-tool="pan" class="active" title="Kéo để di chuyển, cuộn để phóng to">✋ Xem</button>
+      <button data-tool="pose" data-need="navigation" hidden title="Bấm vào vị trí robot rồi kéo theo hướng đầu robot">📍 Đặt vị trí</button>
+      <button data-tool="goal" data-need="navigation" hidden title="Bấm vào đích rồi kéo theo hướng mong muốn">🎯 Đặt đích</button>
+      <button data-tool="wp" data-need="navigation" hidden title="Thêm điểm cho lộ trình đang sửa">➕ Điểm lộ trình</button>
+    </div>
+    <div class="viewbtns">
+      <button id="btn-follow" title="Bám theo robot">◎</button>
+      <button id="btn-fit" title="Xem toàn bộ bản đồ">⤢</button>
+      <button id="btn-zin">＋</button>
+      <button id="btn-zout">－</button>
+    </div>
+    <div class="banner" id="banner" hidden></div>
+    <div class="readout" id="readout"></div>
+  </section>
+
+  <aside class="panel">
+    <nav class="tabs" id="tabs">
+      <button data-tab="drive" class="active">Điều khiển</button>
+      <button data-tab="maps">Bản đồ</button>
+      <button data-tab="routes">Lộ trình</button>
+      <button data-tab="status">Trạng thái</button>
+      <button data-tab="settings">Cài đặt</button>
+      <button data-tab="logs">Nhật ký</button>
+    </nav>
+
+    <!-- Dieu khien -->
+    <div class="tab" id="tab-drive">
+      <div class="card">
+        <h3>Lái tay</h3>
+        <div class="drive">
+          <div class="pad" id="pad"><div class="knob" id="knob"></div></div>
+          <div class="rot">
+            <button id="rot-l" title="Xoay trái (Q)">⟲</button>
+            <button id="rot-r" title="Xoay phải (E)">⟳</button>
+          </div>
+        </div>
+        <label class="row">Tốc độ <input type="range" id="speed" min="10" max="100" value="50"> <b id="speed-v">50%</b></label>
+        <p class="hint">Bàn phím: W/S tiến lùi · A/D đi ngang · Q/E xoay · Space dừng. Robot tự dừng khi thả tay hoặc mất kết nối.</p>
+      </div>
+      <div class="card" id="navcard">
+        <h3>Dẫn đường</h3>
+        <div id="navinfo" class="kv"></div>
+        <div class="btns">
+          <button class="danger" id="nav-cancel">Hủy mục tiêu</button>
+        </div>
+        <p class="hint" id="navhint"></p>
+      </div>
+    </div>
+
+    <!-- Ban do -->
+    <div class="tab" id="tab-maps" hidden>
+      <div class="card" id="savecard">
+        <h3>Lưu bản đồ đang vẽ</h3>
+        <div class="row"><input id="save-name" placeholder="ten_ban_do" maxlength="40">
+          <button class="primary" id="save-map">Lưu</button></div>
+        <label class="row small"><input type="checkbox" id="save-over"> Ghi đè nếu trùng tên</label>
+        <p class="hint">Chỉ dùng chữ không dấu, số, _ và -. Lái chậm, quay về điểm xuất phát để bản đồ khép vòng trước khi lưu.</p>
+      </div>
+      <div class="card">
+        <h3>Các bản đồ <button class="ghost small" id="maps-refresh">↻</button></h3>
+        <div id="maplist" class="maplist"></div>
+      </div>
+    </div>
+
+    <!-- Lo trinh -->
+    <div class="tab" id="tab-routes" hidden>
+      <div class="card">
+        <h3>Lộ trình của bản đồ <span id="rt-map" class="tag"></span></h3>
+        <div id="routelist"></div>
+        <p class="hint" id="rt-hint"></p>
+      </div>
+      <div class="card" id="rt-editor">
+        <h3>Sửa lộ trình</h3>
+        <div class="row"><input id="rt-name" placeholder="ten_lo_trinh" maxlength="40"></div>
+        <div class="row small">
+          <label><input type="checkbox" id="rt-loop"> Chạy lặp lại</label>
+          <label>Dừng mỗi điểm <input type="number" id="rt-pause" min="0" max="600" step="1" value="0" class="num"> s</label>
+        </div>
+        <table class="wps"><thead><tr><th>#</th><th>x</th><th>y</th><th>hướng</th><th></th></tr></thead><tbody id="rt-wps"></tbody></table>
+        <div class="btns">
+          <button id="rt-addtool">➕ Thêm trên bản đồ</button>
+          <button id="rt-addrobot">Thêm vị trí robot</button>
+          <button id="rt-clear" class="ghost">Xóa hết</button>
+        </div>
+        <div class="btns">
+          <button class="primary" id="rt-save">Lưu</button>
+          <button class="go" id="rt-run">Lưu &amp; chạy</button>
+          <button class="ghost" id="rt-new">Lộ trình mới</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trang thai -->
+    <div class="tab" id="tab-status" hidden>
+      <div class="grid2">
+        <div class="card"><h3>Vị trí</h3><div id="st-pose" class="kv"></div></div>
+        <div class="card"><h3>Vận tốc (EKF)</h3><div id="st-vel" class="kv"></div></div>
+        <div class="card"><h3>Bánh xe (rad/s)</h3><div id="st-wheels" class="bars"></div></div>
+        <div class="card"><h3>IMU</h3><div id="st-imu" class="kv"></div></div>
+        <div class="card"><h3>Tần số dữ liệu</h3><div id="st-rates" class="kv"></div></div>
+        <div class="card"><h3>Hệ thống</h3><div id="st-sys" class="kv"></div></div>
+      </div>
+      <div class="card"><h3>Tiến trình</h3><div id="st-procs" class="kv"></div>
+        <div class="btns"><button id="robot-restart">Khởi động lại đế + lidar</button></div>
+      </div>
+    </div>
+
+    <!-- Cai dat -->
+    <div class="tab" id="tab-settings" hidden>
+      <form id="setform"></form>
+      <div class="btns">
+        <button class="primary" id="set-save">Lưu cài đặt</button>
+        <button class="ghost" id="set-defaults">Về mặc định</button>
+      </div>
+      <div id="set-notes" class="notes"></div>
+    </div>
+
+    <!-- Nhat ky -->
+    <div class="tab" id="tab-logs" hidden>
+      <div class="row">
+        <select id="log-proc"><option value="robot">Đế + lidar</option><option value="stack">SLAM / Nav2</option></select>
+        <label class="small"><input type="checkbox" id="log-auto" checked> Tự cập nhật</label>
+        <button class="ghost small" id="log-refresh">↻</button>
+      </div>
+      <pre id="logbox" class="logbox"></pre>
+    </div>
+  </aside>
+</main>
+<div id="toasts" class="toasts"></div>
+<script>window.__errs = []; addEventListener("error", (e) => __errs.push(e.message + " @" + e.lineno)); addEventListener("unhandledrejection", (e) => __errs.push("promise: " + (e.reason && e.reason.message)));</script>
+<script src="/static/app.js"></script>
+</body>
+</html>

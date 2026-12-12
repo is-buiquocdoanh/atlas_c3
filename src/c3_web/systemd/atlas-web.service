@@ -1,0 +1,30 @@
+# Web dieu khien robot, tu chay khi bat may: http://<ip-robot>:8080
+# Cai: sudo cp atlas-web.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#      sudo systemctl enable --now atlas-web
+# Xem log: journalctl -u atlas-web -f       Dung: sudo systemctl stop atlas-web
+[Unit]
+Description=ATLAS C3 robot web control
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=atlasc3
+Group=atlasc3
+SupplementaryGroups=dialout
+WorkingDirectory=/home/atlasc3
+Environment=ATLAS_WEB_PORT=8080
+# Phai trung ROS_DOMAIN_ID trong ~/.bashrc thi RViz / ros2 CLI moi thay robot
+Environment=ROS_DOMAIN_ID=76
+Environment=ROS_LOCALHOST_ONLY=0
+# exec thang file server (khong qua `ros2 run`) de SIGINT toi dung tien trinh web
+ExecStart=/bin/bash -c 'source /opt/ros/humble/setup.bash && source /home/atlasc3/atlas_c3/install/setup.bash && exec /home/atlasc3/atlas_c3/install/c3_web/lib/c3_web/server'
+KillSignal=SIGINT
+# mixed: chi gui SIGINT cho web; web tu tat gon de/SLAM/Nav2; con sot lai thi SIGKILL sau TimeoutStopSec
+KillMode=mixed
+TimeoutStopSec=40
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
