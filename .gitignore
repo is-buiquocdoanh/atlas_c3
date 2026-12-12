@@ -20,3 +20,10 @@ __pycache__/
 
 # Data logs
 *.csv
+
+# Driver lidar ben thu ba (clone rieng)
+src/ydlidar_ros2_driver/
+
+# Do thi noi bo cua slam_toolbox (Nav2 chi can .yaml + .pgm)
+src/c3_bringup/maps/*.posegraph
+src/c3_bringup/maps/*.data

@@ -62,12 +62,14 @@
     <origin xyz="0 0 0.08" rpy="0 0 0"/>
   </joint>
 
-  <!-- Lidar tren nap, tai tam (sua z theo thuc te) -->
+  <!-- Lidar YDLIDAR X3 Pro tren nap, dat o tam robot (x=y=0). Sua z = do cao tam quet tinh tu base_link;
+       neu ban do bi xoay/lat thi chinh yaw (rpy) theo huong 0 do cua lidar -->
   <link name="laser_link"/>
   <joint name="laser_joint" type="fixed">
     <parent link="base_link"/>
     <child link="laser_link"/>
-    <origin xyz="0 0 0.16" rpy="0 0 0"/>
+    <!-- yaw = pi: huong 0 do cua X3 Pro chi ve phia SAU robot (xac nhan tren RViz 2026-12-12) -->
+    <origin xyz="0 0 0.16" rpy="0 0 ${pi}"/>
   </joint>
 
   <xacro:include filename="$(find c3_bringup)/urdf/mecanum.ros2_control.xacro"/>

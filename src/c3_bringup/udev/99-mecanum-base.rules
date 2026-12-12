@@ -1,6 +1,10 @@
-# Tao ten co dinh /dev/esp32 cho mach ESP32 (khong bi doi ttyUSB0/ttyUSB1 khi cam them lidar).
-# 1) Cam mach, chay: udevadm info -a -n /dev/ttyUSB0 | grep -E "idVendor|idProduct|serial" | head
-# 2) Sua idVendor/idProduct (+ ATTRS{serial} neu lidar cung chip) cho dung.
-#    CH340: 1a86/7523   CP2102: 10c4/ea60
-# 3) sudo cp 99-mecanum-base.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
-SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="esp32", MODE="0666"
+# Ten co dinh cho ESP32 va lidar YDLIDAR X3 Pro.
+# CA HAI deu dung chip CP2102 (10c4:ea60) VA cung serial "0001" -> khong phan biet duoc bang
+# idVendor/serial, phai phan biet theo CONG USB VAT LY. Khong doi cho 2 day cap.
+# Dung ENV{ID_PATH} (on dinh), KHONG dung KERNELS=="1-1.2": so bus USB (usb1/usb2) doi sau khi reboot.
+#   ESP32 : ID_PATH ...usb-0:1.2:1.0      Lidar : ...usb-0:1.3:1.0   (do 2026-12-11)
+# Doi cong khac: cam thiet bi, chay  udevadm info -q property -n /dev/ttyUSBx | grep ID_PATH
+#   roi sua ben duoi.
+# Cai: sudo cp 99-mecanum-base.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ENV{ID_PATH}=="*-usb-0:1.2:1.0", SYMLINK+="esp32", MODE="0666"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ENV{ID_PATH}=="*-usb-0:1.3:1.0", SYMLINK+="ydlidar", MODE="0666"

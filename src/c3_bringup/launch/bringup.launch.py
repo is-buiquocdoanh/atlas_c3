@@ -31,7 +31,7 @@ def generate_launch_description():
             value_type=str,
         )
     }
-    controllers = PathJoinSubstitution([pkg, "config", "controllers.yaml"])
+    controllers = LaunchConfiguration("controllers_file")
     ekf = PathJoinSubstitution([pkg, "config", "ekf.yaml"])
 
     control_node = Node(
@@ -74,6 +74,9 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("port", default_value="/dev/esp32", description="Cong serial ESP32"),
         DeclareLaunchArgument("use_mock_hardware", default_value="false"),
+        DeclareLaunchArgument("controllers_file",
+                              default_value=PathJoinSubstitution([pkg, "config", "controllers.yaml"]),
+                              description="File cau hinh controller (web tao ban sao co thong so rieng)"),
         DeclareLaunchArgument("use_ekf", default_value="true",
                               description="false -> dat enable_odom_tf: true trong controllers.yaml"),
         control_node, rsp, jsb, drive_after_jsb, ekf_node,
