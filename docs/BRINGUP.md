@@ -58,12 +58,14 @@ Vẽ `step.csv` (cột t_us và vFL..vRR). Trình tự:
 
 ## 5. ROS 2
 
+> Trên robot đã cài web, dịch vụ `atlas-web` tự bật đế khi khởi động. Muốn chạy các lệnh `ros2 launch` dưới đây bằng tay, tắt web trước (`sudo systemctl stop atlas-web`), vì hai bên sẽ tranh cổng ESP32/lidar. Chạy xong: `sudo systemctl start atlas-web`.
+
 ```bash
 cd atlas_c3
 rosdep install --from-paths src -y --ignore-src
 colcon build --symlink-install
 source install/setup.bash
-ros2 launch c3_bringup bringup.launch.py port:=/dev/ttyUSB0
+ros2 launch c3_bringup bringup.launch.py          # mặc định port:=/dev/esp32
 ```
 
 Terminal khác:
@@ -77,10 +79,27 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard   # i: tiến, J/L (shift):
 
 ## 6. Hiệu chỉnh hình học (robot trên sàn)
 
-- **Bán kính bánh:** cho chạy thẳng 2 m bằng `twist 0.2 0 0 --time 10`, đo quãng đường thật d. `R_mới = R · d / 2.0`.
-- **lx + ly:** cho xoay tại chỗ 5 vòng (`twist 0 0 1.0`), đo góc thật bằng IMU yaw. `k_mới = k · góc_lệnh / góc_thật`.
-- Sửa ở 3 chỗ: `controllers.yaml` (kinematics), `mecanum.urdf.xacro` (lx, ly, wheel_radius), `tools/base_cli.py` (WHEEL_R, LX_PLUS_LY).
-- So `/mecanum_drive_controller/odometry` với `/odometry/filtered` trong RViz.
+Dùng `tools/odom_floor_test.py` (cần bringup đang chạy, robot trên sàn, có khoảng trống):
+
+```bash
+python3 tools/odom_floor_test.py straight --dist 1.0 --speed 0.15   # đo quãng đường thật -> wheels_radius mới
+python3 tools/odom_floor_test.py rotate --turns 2 --wz 0.6          # so odom với gyro IMU -> lx+ly mới (không cần đo)
+python3 tools/odom_floor_test.py strafe --dist 0.5 --speed 0.1      # đo quãng đường thật -> mức trượt khi đi ngang
+```
+
+- **Bán kính bánh:** `R_mới = R · d_thật / d_odom`.
+- **lx + ly (hiệu dụng):** `k_mới = k · góc_odom / góc_gyro`. Giá trị này gồm cả phần trượt của con lăn khi xoay, nên khác lx+ly hình học trong URDF (giữ nguyên lx, ly trong URDF).
+- Sửa ở các chỗ: `controllers.yaml` (kinematics), `mecanum.urdf.xacro` (wheel_radius), `tools/base_cli.py`, `tools/ros_drive_test.py`, `tools/odom_floor_test.py`. Nếu chạy bằng web, sửa thêm trong tab **Cài đặt → Robot** (web dùng bản sao trong `~/atlas_data/generated/`).
+
+Kết quả đo 2026-12-11:
+
+| Bài | Odom | Thực tế / gyro | Kết luận |
+|---|---|---|---|
+| Thẳng 1 m | 1,016 m | ~0,99 m | `wheels_radius` 0,034 → **0,0331** |
+| Xoay 2 vòng | 739,0° | 724,3° (gyro) | lx+ly 0,271 → **0,2765** (đo lại: odom/gyro = 1,0003) |
+| Ngang 0,5 m | 0,510 m | 0,50 m | Giữ nguyên; lệch hướng ±0,9°, đối xứng hai chiều |
+
+Gyro WT901C trôi khoảng 0,3°/phút khi đứng yên, đủ tốt để làm chuẩn góc. EKF (`/odometry/filtered`) khớp gyro.
 
 ## 7. IMU WT901C
 
@@ -93,3 +112,28 @@ python3 tools/base_cli.py --port /dev/ttyUSB0 imu-setup
 Lệnh này đặt WT901C sang 115200 baud, 100 Hz, xuất gia tốc, con quay, góc và quaternion, rồi lưu vào IMU. Kiểm tra bằng `monitor`: cột `rpy` phải đổi khi nghiêng robot, và cờ `IMU` phải bật. Nếu IMU đời mới không nhận lệnh, cấu hình bằng phần mềm WitMotion trên Windows (USB-TTL) với cùng các thông số.
 
 Trục IMU phải trùng trục robot (x tiến, y trái, z lên). Lắp lệch thì sửa `rpy` của `imu_joint` trong URDF.
+
+## 8. Lidar YDLIDAR X3 Pro và cổng USB
+
+- ESP32 và lidar đều dùng chip **CP2102 cùng serial "0001"**, nên không phân biệt được bằng idVendor/serial. `udev/99-mecanum-base.rules` phân biệt theo **cổng USB vật lý** qua `ENV{ID_PATH}`: `…usb-0:1.2:1.0` → `/dev/esp32`, `…usb-0:1.3:1.0` → `/dev/ydlidar`.
+  - Không dùng `KERNELS=="1-1.2"`, vì số bus USB đổi sau khi reboot (usb1 → usb2).
+  - **Không đổi chỗ hai dây.** Đổi cổng thì xem `udevadm info -q property -n /dev/ttyUSBx | grep ID_PATH` rồi sửa rule.
+  - Cài: `sudo cp src/c3_bringup/udev/99-mecanum-base.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger`
+- Driver: YDLidar-SDK (cài vào hệ thống) và `src/ydlidar_ros2_driver` (nhánh `humble`, không nằm trong git, đã gitignore).
+- Cấu hình `config/ydlidar_x3pro.yaml`: 115200 baud, đơn kênh. **`inverted: true`** khác với file `X3.yaml` chính hãng; để `false` thì ảnh quét bị lật gương và bản đồ trôi theo robot. Kiểm tra: robot xoay +30° thì ảnh quét cũng phải dịch +30°.
+- URDF `laser_joint`: lidar ở tâm robot, **yaw = π** (hướng 0° của lidar chỉ về phía sau robot).
+
+## 9. Mapping và Navigation
+
+Cách thông thường là dùng web (`docs/VAN_HANH.md`). Chạy tay (sau khi tắt web):
+
+```bash
+ros2 launch c3_bringup mapping.launch.py
+ros2 run nav2_map_server map_saver_cli -f ~/atlas_data/maps/ten --free 0.196 --occ 0.65
+ros2 launch c3_bringup navigation.launch.py map:=$HOME/atlas_data/maps/ten.yaml
+rviz2 -d ~/atlas_c3/install/c3_bringup/share/c3_bringup/rviz/navigation.rviz
+```
+
+- `free_thresh` trong yaml bản đồ phải là **0,196**. Với 0,25 (mặc định của map_saver), ô chưa biết bị đọc thành ô trống.
+- Nav2 dùng DWB holonomic (`config/nav2_params.yaml`), AMCL `OmniMotionModel`, footprint 0,40 × 0,30 m.
+- MPPI không chạy được trên CPU i5-3210M (thiếu AVX2/FMA, controller_server chết với SIGILL).
