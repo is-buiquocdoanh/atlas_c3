@@ -21,6 +21,8 @@ Dành cho người dùng robot hằng ngày. Mọi thao tác đều làm trên t
 
 Không đổi chỗ hai dây USB (ESP32 và lidar). Hệ thống nhận ra từng thiết bị theo cổng cắm.
 
+Web tự chạy khi bật máy, không cần đăng nhập. Chi tiết, cách kiểm tra và cách tắt tự chạy: [TU_KHOI_DONG.md](TU_KHOI_DONG.md).
+
 ## 3. Màn hình web
 
 ```

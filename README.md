@@ -8,7 +8,9 @@
 
 | Tài liệu | Dành cho |
 |---|---|
-| [docs/VAN_HANH.md](docs/VAN_HANH.md) | Người dùng: lái tay, vẽ bản đồ, dẫn đường, lộ trình, cài đặt, xử lý sự cố, bảo trì |
+| [docs/HUONG_DAN_NGUOI_DUNG.md](docs/HUONG_DAN_NGUOI_DUNG.md) | **Người mua robot** (không cần biết kỹ thuật): kết nối Wi-Fi AtlasC3_01, bật/tắt, lái, vẽ bản đồ, tự đi, sự cố thường gặp |
+| [docs/VAN_HANH.md](docs/VAN_HANH.md) | Người vận hành: lái tay, vẽ bản đồ, dẫn đường, lộ trình, cài đặt, xử lý sự cố, bảo trì |
+| [docs/TU_KHOI_DONG.md](docs/TU_KHOI_DONG.md) | Web tự chạy khi bật máy: trình tự khởi động, kiểm tra, bật/tắt tự chạy, cài lại từ đầu |
 | [docs/WEB.md](docs/WEB.md) | Phát triển web: kiến trúc, API, WebSocket, dịch vụ systemd, cơ chế an toàn |
 | [docs/BRINGUP.md](docs/BRINGUP.md) | Lắp ráp và chạy thử: firmware, encoder, PID, IMU, hiệu chỉnh odometry, lidar, mapping/nav bằng tay |
 | [docs/ODOMETRY.md](docs/ODOMETRY.md) | Vì sao tính odometry trên PC; động học mecanum; EKF |
